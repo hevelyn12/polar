@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Loja de Camisetas Exclusivas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      margin:0;
+      background: linear-gradient(120deg, #f5f5f7 0%, #d1e7f8 100%);
+      font-family: 'Inter', Arial, sans-serif;
+      color: #222;
+    }
+    header {
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 32px 0 22px;
+      text-align: center;
+      font-size: 2.3em;
+      font-weight: 700;
+      border-bottom-left-radius: 36px;
+      border-bottom-right-radius: 36px;
+    }
+    nav { display: flex; justify-content: center; margin-bottom: 28px; }
+    nav button {
+      background: #4B86C8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 28px;
+      font-size: 1em;
+      margin: 0 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background .18s;
+    }
+    nav button.selected, nav button:hover { background: #6D4593;}
+    .banner {
+      padding: 44px 0 20px 0;
+      text-align: center;
+      color: #4B86C8;
+    }
+    .produtos { display: flex; flex-wrap: wrap; gap: 36px; margin: 44px auto 0 auto; justify-content: center;}
+    .produto {
+      background: #fff;
+      border-radius: 22px;
+      box-shadow: 0 4px 16px 0 rgba(80,70,130,0.08);
+      width: 280px;
+      padding: 28px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction:column;
+      align-items:center;
+    }
+    .produto img {
+      width: 160px;
+      height: 160px;
+      object-fit:cover;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      background:#f5f5f7;
+      box-shadow:0 2px 10px rgba(80,70,130,0.08);
+      border:none;
+    }
+    .info-produto { width: 100%; }
+    .info-produto h3 { font-size: 1.08em; font-weight:700; margin-bottom:7px; color:#4B86C8;}
+    .info-produto .preco { font-size:1em; font-weight:700; color: #0071e3; margin-bottom:7px;}
+    .info-produto .tamanhos { color: #444; font-size: 0.97em; margin-bottom: 5px;}
+    .info-produto .desc { color: #6e6e73; font-size: .99em; margin-bottom: 9px; min-height: 30px;}
+    .info-produto .categoria { display: inline-block; color:#fff; background:#8f5cbf; border-radius:7px; font-size:0.89em; padding:2px 12px; margin-bottom:9px; font-weight:500;}
+    .btn-comprar { background: #0071e3; color: #fff; border: none; border-radius: 999px; padding: 12px 22px; font-size: 1em; font-weight:500; margin-top:10px; cursor:pointer; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition: background .18s; }
+    .btn-comprar:hover { background: #6D4593; }
+    /* Modal Pagto */
+    .modal-bg { position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(26,24,38,0.18); z-index:10; display:none; align-items:center; justify-content:center;}
+    .modal { background:#fff; border-radius:18px; box-shadow:0 10px 40px rgba(80,70,130,0.10); padding:28px 22px; max-width:340px; text-align:center;}
+    .modal h3 { color:#6D4593; font-size:1.12em; margin-bottom:16px;}
+    .modal p { color:#222; font-size:1em; margin-bottom:14px;}
+    .modal .pix-code { padding:12px 8px; background:#f7f7fa; border-radius:10px; word-break:break-all; margin-bottom:12px; font-family:'Inter',Arial;}
+    .fechar-modal { background:#e34646; color:#fff; border:none; border-radius:7px; padding:6px 18px; font-size:1em; font-weight:600; margin-top:12px; cursor:pointer;}
+    .fechar-modal:hover { background:#ba1f1f;}
+    .modal-info-whats {
+      margin-top: 20px;
+      background: #f7f7fa;
+      border-radius: 8px;
+      color: #4B86C8;
+      font-size: 1em;
+      padding: 14px;
+      word-break:break-all;
+    }
+    .modal-info-whats a {
+      color: #0071e3;
+      text-decoration: none;
+      font-weight: bold;
+      border-bottom: 1px dashed #0071e3;
+    }
+    .modal-info-whats a:hover {
+      color: #e34646;
+      border-color: #e34646;
+    }
+    /* Painel Admin */
+    .painel, .painel-login, .painel-editar { background: #fff; border-radius: 16px; box-shadow: 0 5px 18px rgba(80,70,130,0.09); max-width: 440px; margin: 34px auto; padding: 30px 20px;}
+    .painel-login label, .painel label, .painel-editar label { font-weight: bold; margin: 7px 0 2px; display: block;}
+    .painel input, .painel select, .painel-editar input, .painel-editar select { width: 100%; padding: 8px; margin-bottom: 11px; border-radius: 6px; border: 1px solid #ccc;}
+    .painel button, .painel-editar button { width: 100%; background: #4B86C8; color: #fff; border: none; border-radius: 8px; padding: 11px; font-size: 1.04em; cursor: pointer;}
+    .painel button:hover, .painel-editar button:hover { background: #6D4593;}
+    .painel-lista { margin-top: 14px;}
+    .painel-lista div { background: #f6f7fa; border-radius: 7px; padding: 8px 12px; margin-bottom: 7px; display: flex; align-items: center;}
+    .painel-lista img { width: 33px; height: 33px; object-fit: cover; border-radius: 5px; margin-right: 11px;}
+    .painel-lista .painel-btn { padding: 6px 8px; font-size: 0.93em; margin-left: 7px; border-radius: 7px;}
+    .painel-lista .painel-btn.del {background:#e34646;}
+    @media (max-width: 600px) {
+      header { font-size: 1.18em;}
+      .banner h2 { font-size: 1em;}
+      .produtos { flex-direction: column; align-items: center; }
+      .produto { width: 98vw; padding: 17px 1vw 14px 1vw;}
+      .produto img { width: 88vw; height: auto;}
+      .modal { max-width:97vw;}
+      .modal-info-whats { font-size: 1em; padding: 10px;}
+      .painel, .painel-login, .painel-editar { max-width: 99vw; padding: 14px 2vw;}
+    }
+  </style>
+</head>
+<body>
+  <header>Loja de Camisetas Exclusivas</header>
+  <nav>
+    <button id="nav-loja" class="selected" onclick="mostrarSecao('loja')">Loja</button>
+    <button id="nav-painel" onclick="mostrarSecao('painel')">Painel Admin</button>
+  </nav>
+  <div class="banner">
+    <h2>Moda street internacional & nacional, e design suave!</h2>
+    <p>Clique em Comprar e veja como finalizar o pagamento pelo PIX.</p>
+  </div>
+  <section id="secao-loja" class="section">
+    <div class="produtos" id="produtos-list"></div>
+  </section>
+  <!-- Modal Pagamento PIX -->
+  <div class="modal-bg" id="pgt-modal-bg">
+    <div class="modal" id="pgt-modal">
+      <h3>Pagamento por PIX</h3>
+      <p>Chave PIX:<br><span class="pix-code">ffic818@gmail.com</span></p>
+      <div class="modal-info-whats">
+        Depois do pagamento, envie o comprovante para nosso WhatsApp:<br>
+        <a href="https://wa.me/5511951593078" target="_blank">(11) 95159-3078</a>
+      </div>
+      <button class="fechar-modal" onclick="fechaModal()">Fechar</button>
+    </div>
+  </div>
+  <!-- Painel Admin -->
+  <section id="secao-painel" class="section" style="display:none;">
+    <div id="painel-conteudo"></div>
+  </section>
+  <script>
+    // Produtos iniciais
+    const produtos = [
+      {
+        nome: 'Corteiz “Rules the World”', preco: 80, tamanhos:'P, M, G, GG', desc:'Camiseta preta com estampa urbana exclusiva Corteiz.',
+        categoria:'Streetwear / Internacional', imagem:'https://via.placeholder.com/160?text=Corteiz'
+      },
+      {
+        nome: 'Nike Sun Club', preco: 78, tamanhos:'P, M, G', desc:'Camiseta branca com arte divertida e logo Nike, ideal para dias ensolarados.',
+        categoria:'Esportiva / Casual', imagem:'https://via.placeholder.com/160?text=Nike'
+      },
+      {
+        nome: 'Sevenfold “Tudo posso naquele que me fortalece”', preco: 75, tamanhos:'M, G, GG', desc:'Camiseta marrom com tipografia urbana e mensagem inspiradora.',
+        categoria:'Streetwear / Nacional', imagem:'https://via.placeholder.com/160?text=Sevenfold'
+      },
+      {
+        nome: 'Thug Nine “Milk Chocolate Gangsta”', preco: 77, tamanhos:'P, M, G', desc:'Camiseta roxa com estampa divertida estilo M&Ms.',
+        categoria:'Street / Casual', imagem:'https://via.placeholder.com/160?text=Thug9'
+      }
+    ];
+
+    let painelLogado = false, editandoIndex = null;
+
+    function mostrarSecao(secao) {
+      document.getElementById('nav-loja').classList.remove('selected');
+      document.getElementById('nav-painel').classList.remove('selected');
+      document.getElementById('secao-loja').style.display = (secao === 'loja')?'block':'none';
+      document.getElementById('secao-painel').style.display = (secao === 'painel')?'block':'none';
+      document.getElementById('nav-' + secao).classList.add('selected');
+      if(secao === 'painel') renderPainel();
+      else renderProdutos();
+    }
+
+    function renderProdutos() {
+      const lista = document.getElementById('produtos-list');
+      lista.innerHTML = '';
+      produtos.forEach((prod, idx) => {
+        lista.innerHTML += `
+        <div class="produto">
+          <img src="${prod.imagem}" alt="${prod.nome}" />
+          <div class="info-produto">
+            <h3>${prod.nome}</h3>
+            <div class="preco">R$${prod.preco}</div>
+            <div class="tamanhos">Tamanhos: ${prod.tamanhos}</div>
+            <div class="desc">${prod.desc}</div>
+            <span class="categoria">${prod.categoria}</span>
+            <button class="btn-comprar" onclick="abreModalPix()">Comprar</button>
+          </div>
+        </div>`;
+      });
+    }
+
+    // Modal pagamento
+    function abreModalPix() {
+      document.getElementById('pgt-modal-bg').style.display = 'flex';
+    }
+    function fechaModal() {
+      document.getElementById('pgt-modal-bg').style.display = 'none';
+    }
+
+    // Painel Admin
+    function renderPainel() {
+      const painel = document.getElementById('painel-conteudo');
+      if(!painelLogado) {
+        painel.innerHTML = `
+        <form class="painel-login" onsubmit="event.preventDefault(); checarPainelSenha(this)">
+          <label>Senha do Painel:</label>
+          <input type="password" required placeholder="Digite a senha">
+          <button type="submit">Entrar</button>
+        </form>`;
+      } else if (editandoIndex !== null) {
+        const prod = produtos[editandoIndex];
+        painel.innerHTML = `
+        <form class="painel-editar" onsubmit="event.preventDefault(); salvarEdicaoProduto(this)">
+          <label>Nome:</label>
+          <input type="text" value="${prod.nome}" required>
+          <label>Preço:</label>
+          <input type="number" value="${prod.preco}" required>
+          <label>Tamanhos:</label>
+          <input type="text" value="${prod.tamanhos}" required>
+          <label>Descrição:</label>
+          <input type="text" value="${prod.desc}" required>
+          <label>Categoria:</label>
+          <input type="text" value="${prod.categoria}" required>
+          <label>Imagem (URL):</label>
+          <input type="text" value="${prod.imagem}" required>
+          <button type="submit">Salvar</button>
+          <button type="button" onclick="editandoIndex=null; renderPainel()">Cancelar</button>
+        </form>
+        `;
+      } else {
+        painel.innerHTML = `
+        <form class="painel" onsubmit="event.preventDefault(); cadastrarProduto(this)">
+          <label>Nome:</label>
+          <input type="text" required>
+          <label>Preço:</label>
+          <input type="number" required>
+          <label>Tamanhos:</label>
+          <input type="text" required>
+          <label>Descrição:</label>
+          <input type="text" required>
+          <label>Categoria:</label>
+          <input type="text" required>
+          <label>Imagem (URL):</label>
+          <input type="text" required placeholder="https://">
+          <button type="submit">Adicionar Produto</button>
+        </form>
+        <div class="painel-lista">
+          <h4>Lista de Produtos</h4>
+          ${produtos.map((prod, i)=>`
+            <div>
+              <img src="${prod.imagem}" alt="img">
+              ${prod.nome}
+              <button class="painel-btn" onclick="editandoIndex=${i}; renderPainel()">Editar</button>
+              <button class="painel-btn del" onclick="removerProduto(${i})">Remover</button>
+            </div>
+          `).join('')}
+        </div>
+        `;
+      }
+    }
+
+    function checarPainelSenha(form) {
+      // Senha do painel: hevelyn12%
+      if(form.querySelector('input[type=password]').value === 'hevelyn12%') {
+        painelLogado = true; renderPainel();
+      } else {
+        alert('Senha incorreta!');
+      }
+    }
+
+    function cadastrarProduto(form) {
+      const campos = form.querySelectorAll('input');
+      produtos.push({
+        nome: campos[0].value, preco: campos[1].value, tamanhos: campos[2].value,
+        desc: campos[3].value, categoria: campos[4].value, imagem: campos[5].value
+      });
+      renderPainel(); renderProdutos();
+    }
+
+    function salvarEdicaoProduto(form) {
+      const campos = form.querySelectorAll('input');
+      produtos[editandoIndex] = {
+        nome: campos[0].value, preco: campos[1].value, tamanhos: campos[2].value,
+        desc: campos[3].value, categoria: campos[4].value, imagem: campos[5].value
+      };
+      editandoIndex = null; renderPainel(); renderProdutos();
+    }
+
+    function removerProduto(i) {
+      if(confirm('Tem certeza que deseja remover este produto?')) {
+        produtos.splice(i,1);
+        renderPainel(); renderProdutos();
+      }
+    }
+
+    // Render inicial
+    renderProdutos();
+  </script>
+</body>
+</html>
